@@ -339,18 +339,18 @@
   // Button & Touch Controls
   function bindHoldButton(btn, dir) {
     const start = (e) => {
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       ensureAudio();
       setMove(dir);
     };
-    const end = (e) => {
-      e.preventDefault();
+    const end = () => {
       if (moveDir === dir) setMove(0);
     };
     btn.addEventListener("mousedown", start);
     btn.addEventListener("touchstart", start, { passive: false });
     window.addEventListener("mouseup", end);
     window.addEventListener("touchend", end);
+    window.addEventListener("touchcancel", end);
     btn.addEventListener("mouseleave", end);
   }
 
