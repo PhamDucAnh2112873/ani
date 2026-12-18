@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>365 Days of Us — Máy Gắp Kỷ Niệm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background floating hearts/sparkles -->
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Passcode Lock Screen (Màn hình khóa nhập ngày kỷ niệm) -->
+  <section class="lock-screen" id="lock-screen" aria-label="Màn hình khóa mật khẩu">
+    <div class="lock-card">
+      <div class="lock-icon">🔐</div>
+      <h1 class="lock-title">Mở Khóa Kỷ Niệm</h1>
+      <p class="lock-hint">Nhập ngày đặc biệt của tụi mình (6 số)</p>
+
+      <div class="passcode-dots" id="passcode-dots" aria-label="Ô nhập mật khẩu 6 số">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <p class="lock-error" id="lock-error" aria-live="polite"></p>
+
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <span class="key-spacer" aria-hidden="true"></span>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-del" data-key="del" aria-label="Xóa">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="app-wrapper">
+    <!-- Top Info Bar -->
+    <div class="top-bar">
+      <div class="day-counter" id="day-counter">
+        <span class="pulse-heart">❤️</span>
+        <span id="days-text">365 ngày bên nhau</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="album-btn" title="Xem Album Kỷ Niệm">
+          📖 Album (<span id="collected-count">0</span>/10)
+        </button>
+        <button class="icon-btn" id="sound-btn" title="Bật/Tắt âm thanh">🔊</button>
+      </div>
+    </div>
+
+    <!-- Arcade Claw Machine Cabinet -->
+    <section class="cabinet" aria-label="Máy gắp kỷ niệm">
+      <!-- Marquee Header -->
+      <header class="cabinet-header">
+        <div class="bulb-row" id="bulb-row"></div>
+        <h1 class="machine-title" id="machine-title">365 DAYS OF US</h1>
+        <p class="machine-subtitle" id="machine-subtitle">1st Anniversary Memory Claw</p>
+      </header>
+
+      <!-- Glass Playfield -->
+      <div class="playfield-frame">
+        <div class="playfield" id="playfield">
+          <!-- Status Toast inside glass -->
+          <div class="status-pill" id="status-pill">Di chuyển cần gắp & bấm GẮP!</div>
+
+          <!-- Bunting Flags Decor -->
+          <div class="bunting-row" aria-hidden="true">
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+          </div>
+
+          <!-- Top Rail & Claw Assembly -->
+          <div class="rail"></div>
+          <div class="claw-carriage" id="claw-carriage">
+            <div class="claw-trolley"></div>
+            <div class="claw-cable" id="claw-cable"></div>
+            <div class="claw-head" id="claw-head">
+              <div class="claw-hub"></div>
+              <div class="claw-arm left"></div>
+              <div class="claw-arm right"></div>
+              <div class="held-slot" id="held-slot"></div>
+            </div>
+          </div>
+
+          <!-- Prize Chute (Drop Zone on the left) -->
+          <div class="prize-chute" id="prize-chute">
+            <div class="chute-label">NHẬN QUÀ</div>
+            <div class="chute-hole"></div>
+          </div>
+
+          <!-- Capsules Container -->
+          <div class="capsules-pit" id="capsules-pit"></div>
+
+          <!-- Cute Fox & Bunny Mascots (Nick & Judy vibe) -->
+          <div class="mascots" id="mascots" aria-hidden="true">
+            <span class="mascot fox">🦊</span>
+            <span class="mascot bunny">🐰</span>
+          </div>
+
+          <!-- Glass Reflection Overlay -->
+          <div class="glass-shine" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Control Deck -->
+      <div class="control-deck">
+        <div class="deck-left">
+          <button class="dir-btn" id="btn-left" aria-label="Sang trái">◀</button>
+          <div class="joystick-base" aria-hidden="true">
+            <div class="joystick-stick" id="joystick-stick">
+              <div class="joystick-ball"></div>
+            </div>
+          </div>
+          <button class="dir-btn" id="btn-right" aria-label="Sang phải">▶</button>
+        </div>
+
+        <div class="deck-center">
+          <div class="progress-badge" id="progress-badge">
+            <span>Còn lại: <strong id="remaining-count">10</strong> kỷ niệm</span>
+          </div>
+        </div>
+
+        <div class="deck-right">
+          <button class="grab-btn" id="btn-grab">
+            <span class="grab-text">GẮP!</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Cabinet Base -->
+      <div class="cabinet-footer">
+        <div class="coin-slot">
+          <span class="slot-hole"></span>
+          <span class="slot-text">FREE PLAY ❤️</span>
+        </div>
+        <div class="hint-text">Dùng phím ◀ ▶ và Space để chơi</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Memory Polaroid Modal -->
+  <div class="modal-backdrop hidden" id="memory-modal" role="dialog" aria-modal="true">
+    <div class="modal-card polaroid-card">
+      <button class="close-modal" id="close-memory-modal" aria-label="Đóng">✕</button>
+      <div class="capsule-pop-badge" id="modal-badge">✨ Kỷ niệm #1</div>
+      <div class="polaroid-frame">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <div class="polaroid-photo" id="modal-photo-wrap">
+          <img id="modal-img" src="" alt="Ảnh kỷ niệm" />
+          <div class="photo-fallback hidden" id="modal-fallback">
+            <span class="fallback-emoji" id="modal-fallback-emoji">💌</span>
+            <span class="fallback-hint">Chưa có ảnh — thêm vào <code>images/</code></span>
+          </div>
+        </div>
+        <div class="polaroid-meta">
+          <span class="polaroid-date" id="modal-date">16.12.2025</span>
+          <h2 class="polaroid-title" id="modal-title">Ngày đầu tiên</h2>
+          <p class="polaroid-caption" id="modal-caption"></p>
+        </div>
+        <div class="polaroid-stamp" aria-hidden="true">
+          <span>365 DAYS</span>
+          <strong>CHỒNG ♥ VỢ</strong>
+        </div>
+      </div>
+      <button class="primary-btn" id="save-memory-btn">Cất vào Album 💖</button>
+    </div>
+  </div>
+
+  <!-- Final Special Message Modal (11th Grab) -->
+  <div class="modal-backdrop hidden" id="final-modal" role="dialog" aria-modal="true">
+    <div class="modal-card letter-card">
+      <button class="close-modal" id="close-final-modal" aria-label="Đóng">✕</button>
+      <div class="letter-badge" id="final-badge">✨ KỶ NIỆM 1 NĂM YÊU NHAU ✨</div>
+      <h2 class="letter-headline" id="final-headline">Gửi em bé của anh,</h2>
+      <div class="letter-body" id="final-body"></div>
+      <div class="letter-signature" id="final-signature"></div>
+      <div class="bonus-voucher hidden" id="bonus-voucher"></div>
+      <div class="letter-actions">
+        <button class="primary-btn" id="open-album-from-final">Xem lại Album 10 kỷ niệm 📖</button>
+        <button class="secondary-btn" id="replay-btn">Chơi lại từ đầu 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Album Gallery Modal -->
+  <div class="modal-backdrop hidden" id="album-modal" role="dialog" aria-modal="true">
+    <div class="modal-card album-card">
+      <button class="close-modal" id="close-album-modal" aria-label="Đóng">✕</button>
+      <h2 class="album-heading">📖 Album Kỷ Niệm Của Tụi Mình</h2>
+      <p class="album-sub" id="album-sub">Gắp các viên nang để mở khóa đủ 10 khoảnh khắc nhé!</p>
+      <div class="album-grid" id="album-grid"></div>
+    </div>
+  </div>
+
+  <!-- Secret Easter Egg Modal -->
+  <div class="modal-backdrop hidden" id="easter-modal" role="dialog" aria-modal="true">
+    <div class="modal-card easter-card">
+      <button class="close-modal" id="close-easter-modal" aria-label="Đóng">✕</button>
+      <div class="easter-icon">🦊💜🐰</div>
+      <h2 class="easter-title" id="easter-title">🤫 Bí mật nhỏ của chồng</h2>
+      <p class="easter-msg" id="easter-msg"></p>
+      <button class="primary-btn" id="close-easter-btn">Iu chồng nhất! 💖</button>
+    </div>
+  </div>
+
+  <script src="memories.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
